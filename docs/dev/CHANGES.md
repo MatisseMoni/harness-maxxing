@@ -7,6 +7,11 @@ shown in the product. Newest first, same version headings as `CHANGELOG.md`.
 
 ## Unreleased
 
+- Harness Browser, links to applications. `rules.APP_LINK_GUARD`: a script the watcher adds to every page
+  (`Page.addScriptToEvaluateOnNewDocument`, world `rules.APP_LINK_WORLD`) cancels the `navigate` event of a
+  destination that is not http(s), about, blob, data or javascript. Policy: `URLBlocklist` gets `*` and
+  `URLAllowlist` `rules.WEB_SCHEMES`, so what is not the web is refused even without the script. Test updated in
+  `test_browser.py`.
 - Engine per session. Session meta `engine_choice` (absent = Harness's engine), `engines.of_session(meta, cfg)`
   read by `Runner.turn`, `runner_caps` and `sessions/aside.py`; everything else keeps `engines.active`. API: `engine`
   on `POST /api/sessions` and `PATCH /api/sessions/{id}` (`""` clears it; 400 `bad_engine`, 409 `not_ready` through

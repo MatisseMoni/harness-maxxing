@@ -10,6 +10,7 @@ New:
 - **Pinned messages in Team.** Pin an important message of a chat (its menu -> **Pin**): it stays at hand in a bar under the chat's name, for every member. A click on the bar shows the message and goes to the next pin; the list button shows them all, with **Unpin**.
 
 Fixed:
+- **Links that open an application no longer block a page.** In the Harness Browser, a link such as `mailto:` or an app's own address (`tiktok://`, `zoommtg:`) is now cancelled and the page stays as it is. In a browser with a window, Chromium answered with its own "Open xdg-open?" window, which Claude could neither see nor close.
 - **Signal:** an unreadable signal.json no longer wipes the linked account.
 - **Signal:** two attachments without a name in one message no longer overwrite each other.
 - **Signal:** saving the settings of a registered number no longer asks Signal for a new SMS code.

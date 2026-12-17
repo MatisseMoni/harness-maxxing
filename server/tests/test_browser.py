@@ -88,7 +88,13 @@ def test_devtools_commands_that_are_refused():
 def test_the_policy_blocks_local_pages_and_downloads():
     from maxxing.browser import rules
     p = rules.policy(downloads=False)
-    assert "file://*" in p["URLBlocklist"] and "*" not in p["URLBlocklist"] and "URLAllowlist" not in p
+    # "*": what is not the web is refused (tiktok://, mailto:... opened the "Open xdg-open?" window of Chromium)
+    assert "file://*" in p["URLBlocklist"] and "*" in p["URLBlocklist"]
+    # the web stays open; no local or application scheme is let back in
+    assert {"http://*", "https://*"} <= set(p["URLAllowlist"])
+    assert not [a for a in p["URLAllowlist"] if a.split(":")[0] in ("file", "javascript", "view-source", "tiktok")]
+    # and in the page itself such a link is cancelled, so that the page stays (script of the watcher, own world)
+    assert "preventDefault" in rules.APP_LINK_GUARD and "navigate" in rules.APP_LINK_GUARD and rules.APP_LINK_WORLD
     assert p["DownloadRestrictions"] == 3 and rules.policy(downloads=True)["DownloadRestrictions"] == 0
 
 

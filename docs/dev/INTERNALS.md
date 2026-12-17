@@ -988,6 +988,11 @@ Modules:
   frames never larger than the viewer. It also intercepts the page's file chooser (`chooser`, files from
   `POST /files` -> `give_files`) and its dialogs (`dialog`, answered with `{"t":"dialog"}`), copies the selection
   (`{"t":"copy"}`), and turns what is typed in the address bar into an address or a search (`rules.address`).
+  Links to applications (`tiktok://`, `mailto:`...): a real window answered them with "Open xdg-open?", a window of
+  Chromium itself that no tool sees or closes and that takes every click and key of the page. Two layers refuse them:
+  the watcher runs `rules.APP_LINK_GUARD` in every page (own world, `navigate` event cancelled: the page stays as it
+  is), and the policy refuses what is not the web (`URLBlocklist` `*`, `URLAllowlist` `rules.WEB_SCHEMES`) - alone, it
+  would replace a tab that opens such a link with "This page is blocked".
 - `tabs` the tabs of a profile, `rules` (pages never opened, a list of sites, Chromium policy, `rules.json` DevTools command rules), `relay`
   (DevTools between a client and `cdp.sock`, filtered), `view` (what a turn's tools see: only the tabs and pages of their navigator - other navigators' events dropped,
   auto-attached foreign tabs detached at once, `Target.getTargets` filtered, commands naming a foreign target refused,
