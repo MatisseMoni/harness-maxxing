@@ -3318,3 +3318,25 @@ def test_cli_says_a_device_exit_is_tested_from_the_page(mx, monkeypatch, capsys)
     monkeypatch.setattr(exits, "runtime", lambda: pytest.fail("not tested from the CLI"))
     assert cli.main(["browser", "exit", "test", "phone"]) == 2
     assert "Settings -> Browser" in capsys.readouterr().err
+
+
+def test_a_window_nobody_opened_goes_to_the_tab_claude_just_used(tmp_path, monkeypatch):
+    """The Google sign-in window of a "Continue with Google" button (FedCM) says no opener: it is the session's when
+    Claude acted on one of its tabs a moment ago, the person's otherwise."""
+    import time
+    from maxxing import browser
+    from maxxing.browser.pool import Browser, POPUP_S
+    from maxxing.browser.tabs import Tabs
+    monkeypatch.setattr(browser, "tabs_dir", lambda: tmp_path)
+    t = Tabs("main")
+    b = Browser({"id": "main"}, t)
+    t.claim({"kind": "session", "sid": "s1"}, nav="session:s1")
+    assert t.resolve({"type": "page", "targetId": "A", "url": "https://shop.example/login"})["nav"] == "session:s1"
+    # nobody acted: a page without an opener is the person's
+    assert t.resolve({"type": "page", "targetId": "B", "url": "https://x.example/"})["nav"] != "session:s1"
+    # Claude clicked in A a moment ago: the window that appears by itself is the session's
+    b.claude_at["A"] = time.time()
+    assert t.resolve({"type": "page", "targetId": "C", "url": "https://accounts.example/signin"})["nav"] == "session:s1"
+    # long after: the person's again
+    b.claude_at["A"] = time.time() - POPUP_S - 1
+    assert t.resolve({"type": "page", "targetId": "D", "url": "https://y.example/"})["nav"] != "session:s1"
