@@ -57,6 +57,8 @@ def _configure(p) -> None:
     s.add_argument("--tab-sleep", type=int, help="minutes without use before a tab sleeps (default 20)")
     s.add_argument("--max-tabs", type=int, help="tabs awake at once per profile (default 12)")
     s.add_argument("--max-profiles", type=int, help="profiles running at once (default 3)")
+    s.add_argument("--human", choices=("on", "off"), help="the human-like driving unless a profile says otherwise: "
+                   "Claude's clicks, drags, scrolls and typing done as a person's hand does them (slower)")
     pr = sub.add_parser("profile", help="add, change or remove a profile").add_subparsers(dest="profile_cmd",
                                                                                          required=True)
     for name in ("add", "set"):
@@ -65,6 +67,8 @@ def _configure(p) -> None:
         if name == "set":
             s.add_argument("--name")
         s.add_argument("--exit", help="an exit id (Browser page -> Exits), or direct")
+        s.add_argument("--human", choices=("on", "off", "inherit"), help="its human-like driving: on, off or inherit "
+                       "(the global choice)")
         g = s.add_mutually_exclusive_group()
         g.add_argument("--fallback-vps", action="store_true", help="exit down: go out by this server's address")
         g.add_argument("--wait-exit", action="store_true", help="exit down: wait for it (default)")
@@ -129,6 +133,8 @@ def _profile_values(a) -> dict:
         v["exit"] = a.exit
     if a.fallback_vps or a.wait_exit:
         v["on_exit_down"] = "vps" if a.fallback_vps else "wait"
+    if getattr(a, "human", None):
+        v["human"] = "" if a.human == "inherit" else a.human
     return v
 
 
@@ -174,13 +180,16 @@ def _handler(a) -> int:
             print(f"asks you: {'yes, waits ' + str(s['wait_min']) + ' min' if s['ask'] else 'no'}; a profile sleeps "
                   f"after {s['idle_min']} min, a tab after {s['tab_sleep_min']} min; {s['max_active_profiles']} "
                   f"profiles at once, {s['max_tabs']} tabs awake each")
+            print(f"human-like driving: {s.get('human', 'off')} (Claude's clicks, drags, scrolls and typing done as a "
+                  "person's hand does them; a profile may say otherwise)")
             names = {e["id"]: e["name"] for e in s["exits"]}
             for p in s["profiles"]:
                 print(f"profile {p['id']} ({p['name'] or 'General'}"
                       + (f", project {p['project'].split('/', 1)[1]}" if p.get("project")
                          else ", the user's own and the projects general and system" if p["id"] == "main"
                          else ", added by hand") + f"): exit {names.get(p['exit'], p['exit'])}"
-                      + ("; exit down: this server's address" if p["on_exit_down"] == "vps" else ""))
+                      + ("; exit down: this server's address" if p["on_exit_down"] == "vps" else "")
+                      + (f"; human-like driving {p['human']}" if p.get("human") else ""))
             for e in s["exits"]:
                 print(f"exit {e['id']} ({e['name']}): {e['type']}")
             for d in st["asks"]:
@@ -193,7 +202,8 @@ def _handler(a) -> int:
             if a.downloads or a.no_downloads:
                 ch["downloads"] = bool(a.downloads)
             for key, val in (("wait_min", a.wait), ("idle_min", a.idle), ("tab_sleep_min", a.tab_sleep),
-                             ("max_tabs", a.max_tabs), ("max_active_profiles", a.max_profiles)):
+                             ("max_tabs", a.max_tabs), ("max_active_profiles", a.max_profiles),
+                             ("human", a.human)):
                 if val is not None:
                     ch[key] = val
             out = browser.set_settings(ch) if ch else browser.settings()

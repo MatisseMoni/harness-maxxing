@@ -894,9 +894,11 @@ Errors: `{error, message}`.
 BrowserSettings { ask: bool (true), wait_min: int (30, 1..1440), downloads: bool (false), idle_min: int (30, 5..1440),
                   tab_sleep_min: int (20, 2..720), max_tabs: int (12, 2..30, awake per profile),
                   max_active_profiles: int (3, 1..8), exit_wait_s: int (180, 0..900),
-                  search: "google"|"duckduckgo"|"bing" ("google": the address bar's search) }
+                  search: "google"|"duckduckgo"|"bing" ("google": the address bar's search),
+                  human: "off"|"on" ("off": Claude's clicks, drags and typing done as a person's hand does) }
 BrowserProfile  { id (^[a-z0-9][a-z0-9-]{0,23}$, not "direct"), name (<= 40), exit: "direct"|exit id,
-                  on_exit_down: "wait"|"vps", project: ""|"projects/<name>" (set by the server) }
+                  on_exit_down: "wait"|"vps", project: ""|"projects/<name>" (set by the server),
+                  human: ""|"on"|"off" ("" = the global choice) }
                                                                                      (<= 40 profiles, main first)
 BrowserExit     { id, name, type: "proxy"|"tailscale"|"wireguard"|"device",
                   proxy: url ("socks5://host:port"|"http://host:port"; no scheme = socks5), user

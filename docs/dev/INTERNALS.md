@@ -988,6 +988,11 @@ Modules:
   frames never larger than the viewer. It also intercepts the page's file chooser (`chooser`, files from
   `POST /files` -> `give_files`) and its dialogs (`dialog`, answered with `{"t":"dialog"}`), copies the selection
   (`{"t":"copy"}`), and turns what is typed in the address bar into an address or a search (`rules.address`).
+- `human` the human-like driving (human.py): `browser.human_of(profile)` (`human` on|off,
+  global and per profile). pool.call: click / hover / drag -> `Pool._human` (box of the uid by evaluate_script, wheel
+  until in sight, `human.Hand` = `Input.dispatchMouseEvent` on the watcher's session; None = the tools child does
+  it: frame, covered, no size), fill / fill_form typed by keys unless mode "fast", `Typist(human=True)`. No tool
+  schema changes.
 - `tabs` the tabs of a profile, `rules` (pages never opened, a list of sites, Chromium policy, `rules.json` DevTools command rules), `relay`
   (DevTools between a client and `cdp.sock`, filtered), `view` (what a turn's tools see: only the tabs and pages of their navigator - other navigators' events dropped,
   auto-attached foreign tabs detached at once, `Target.getTargets` filtered, commands naming a foreign target refused,

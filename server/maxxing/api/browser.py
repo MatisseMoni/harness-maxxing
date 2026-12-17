@@ -190,6 +190,7 @@ class ProfileIn(BaseModel):
     name: Optional[str] = Field(default=None, max_length=80)
     exit: Optional[str] = Field(default=None, max_length=40)
     on_exit_down: Optional[Literal["wait", "vps"]] = None
+    human: Optional[Literal["", "on", "off"]] = None            # the human-like driving; "" = the global choice
 
 
 def _profile_view(pid: str) -> dict:

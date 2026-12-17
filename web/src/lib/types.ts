@@ -1769,6 +1769,8 @@ export type BrowserSettings = {
   exit_wait_s: number
   /** the address bar's search engine */
   search: 'google' | 'duckduckgo' | 'bing'
+  /** the human-like driving of Claude's tools unless a profile says otherwise (a profile's own `human`) */
+  human?: 'on' | 'off'
 }
 /** A profile: its own Chromium (sign-ins) and its exit. `main` always exists (name "" = "Personal");
  *  one per project (made at its first use, or when the project has agents). */
@@ -1781,6 +1783,8 @@ export type BrowserProfile = {
   on_exit_down: 'wait' | 'vps'
   /** the project this profile is for (`projects/<name>`), "" for the others */
   project: string
+  /** its own human-like driving; "" = the global one (BrowserSettings.human) */
+  human?: 'on' | 'off' | ''
 }
 type BrowserProfileRow = BrowserProfile & {
   state: 'starting' | 'running' | 'stopped'

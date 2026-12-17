@@ -42,10 +42,11 @@ MCP_NAME = "maxxing-browser"                  # the name of its MCP server in ev
 MAIN = "main"
 DIRECT = "direct"
 DEFAULTS = {"ask": True, "wait_min": 30, "downloads": False, "idle_min": 30, "tab_sleep_min": 20, "max_tabs": 12,
-            "max_active_profiles": 3, "exit_wait_s": 180, "search": "google"}
+            "max_active_profiles": 3, "exit_wait_s": 180, "search": "google", "human": "off"}
 NUMBERS = {"wait_min": (1, 1440), "idle_min": (5, 1440), "tab_sleep_min": (2, 720), "max_tabs": (2, 30),
            "max_active_profiles": (1, 8), "exit_wait_s": (0, 900)}
-PROFILE_DEFAULTS = {"name": "", "exit": DIRECT, "on_exit_down": "wait", "project": ""}
+PROFILE_DEFAULTS = {"name": "", "exit": DIRECT, "on_exit_down": "wait", "project": "", "human": ""}
+HUMAN = ("off", "on")             # the human-like driving (human.py): the tools done as a person's hand does
 OWN = "own"                                    # of before the profiles per project: read as "its project's"
 OWNER_DEFAULTS = {"enabled": False, "profile": MAIN}
 SHARED_PROJECTS = ("projects/general", "projects/system")   # use `main` ("General"), no profile of their own
@@ -106,6 +107,10 @@ def clean_profile(raw: object, strict: bool = False) -> dict | None:
     # a connection that is gone stays as it is (the profile then waits, never goes direct), and never stops a save
     # of other settings: a new value is checked by set_profile
     out["exit"] = str(src.get("exit") or DIRECT)[:40]
+    if src.get("human") in HUMAN:
+        out["human"] = src["human"]                 # its own driving; "" = the global one (human_of)
+    elif src.get("human"):
+        _bad(strict, "human", "on, off or empty")
     project = str(src.get("project") or "")
     if project and PROJECT_RE.fullmatch(project) and project not in SHARED_PROJECTS:
         out["project"] = project                   # the project this profile is for
@@ -129,6 +134,11 @@ def clean_settings(raw: object, strict: bool = False) -> dict:
             out["search"] = src["search"]
         else:
             _bad(strict, "search", " or ".join(rules.SEARCH_ENGINES))
+    if "human" in src:
+        if src["human"] in HUMAN:
+            out["human"] = src["human"]
+        else:
+            _bad(strict, "human", " or ".join(HUMAN))
     for key, (lo, hi) in NUMBERS.items():
         if key in src and src[key] is not None:
             try:
@@ -185,6 +195,12 @@ def profiles() -> list[dict]:
 
 def profile(pid: str, s: dict | None = None) -> dict | None:
     return next((p for p in (s or settings())["profiles"] if p["id"] == pid), None)
+
+
+def human_of(p: dict | None, s: dict | None = None) -> bool:
+    """Whether Claude's tools drive this profile the human-like way (human.py): its own choice, else the global one."""
+    own = (p or {}).get("human")
+    return (own if own in HUMAN else (s or settings()).get("human", "off")) == "on"
 
 
 def set_profile(values: dict, pid: str | None = None, *, new_exit: bool = True) -> dict:
