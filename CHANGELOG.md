@@ -6,6 +6,7 @@ All notable changes to Harness Maxxing. Versions follow semantic versioning (the
 ## Unreleased
 
 New:
+- **Claude gives several files, and big ones, to a page.** In the Harness Browser, `upload_file` now takes up to 20 files of Claude's own folder at once, up to 2 GB each (a video for a post), and works on the button that opens the file window as well as on the file field itself: the window never opens, it is filled.
 - **Another engine for one session.** With more than one engine ready, the model menu of a session (and of a new session) now lists the engines above the models: pick Codex, OpenCode or another one for this session only, and change it later as you change its model. The next message runs on it, the new engine is given what was said before, and coming back goes on with the previous engine's own thread. The engine of Settings -> Engine stays the default of everything else (agents, scheduled jobs, Jarvis, Telegram). Also from a terminal: `maxxing sessions new ... --engine codex`. See the page Engines of the documentation.
 - **Pinned messages in Team.** Pin an important message of a chat (its menu -> **Pin**): it stays at hand in a bar under the chat's name, for every member. A click on the bar shows the message and goes to the next pin; the list button shows them all, with **Unpin**.
 
