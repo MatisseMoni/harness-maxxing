@@ -1,0 +1,22 @@
+{
+  "id": "montage",
+  "name": "Montage",
+  "version": "1.0.0",
+  "description": "Video rendering with HyperFrames and speech transcription with whisper.cpp on this Mac (Whisper large-v3-turbo model included). Needs ffmpeg (brew install ffmpeg).",
+  "size_mb": 0,
+  "platforms": ["darwin/arm64"],
+  "files": [
+    {"name": "montage-darwin-arm64.tar.gz", "size": 0,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}
+  ],
+  "steps": [
+    {"op": "unpack", "file": "montage-darwin-arm64.tar.gz", "to": "."},
+    {"op": "chmod", "path": "montage.sh", "mode": "755"},
+    {"op": "chmod", "path": "whisper/whisper-cli", "mode": "755"},
+    {"op": "symlink", "target": ".", "link": "~/harness-montage"}
+  ],
+  "verify": ["./montage.sh", "selftest"],
+  "commands": {"montage": "montage.sh", "whisper-cli": "whisper/whisper-cli"},
+  "caps": ["render.hyperframes", "transcribe.whisper"],
+  "skills": []
+}

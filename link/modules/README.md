@@ -88,3 +88,10 @@ cache, checked against the card. A file the card gives a `url` for may be left o
    from `server/` (`uv run`), and add or adjust a test in `server/tests/test_device_modules.py`.
 4. Install it from a Mac, remove it, and install it again: a hash that does not match or a `verify` that fails shows
    in `harness-link module list` and the Harness Link log.
+
+## Example: Montage
+
+`montage.json.example` and `montage/` describe a real module, not yet in the catalog: HyperFrames rendering and
+Whisper transcription on a Mac. `montage/build-archive.sh` builds its archive and its card on an Apple Silicon Mac
+(see the script's header); the `.example` suffix keeps the server from loading the card until it has a real
+`sha256`, `size` and `url`.
